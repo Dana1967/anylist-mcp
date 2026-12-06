@@ -237,7 +237,13 @@ async function handleRefreshGrant(req, res) {
 }
 
 async function handleClientCredentialsGrant(req, res) {
-  const { client_id, client_secret } = req.body;
+  // Accept client credentials from the form body (standard client_secret_post)
+  // or from the URL query string (for clients whose platform can only inject
+  // the secret as a query parameter). Body takes precedence.
+  const body = req.body || {};
+  const query = req.query || {};
+  const client_id = body.client_id || query.client_id;
+  const client_secret = body.client_secret || query.client_secret;
 
   if (!client_id || !client_secret) {
     console.log(`[oauth] client_credentials missing fields: client_id=${!!client_id} client_secret=${!!client_secret}`);
